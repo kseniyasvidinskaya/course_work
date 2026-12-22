@@ -4,13 +4,10 @@
 #include <cstdint>
 #include <string>
 
+using namespace std;
 
-std::uint64_t Hash(const std::string& password);
+string Hash(const string& password);
 
-
-std::uint64_t HashWithSalt(std::uint64_t salt, const std::string& password);
-
-
-bool check_or_set_password(const std::string& password, bool& first_run, std::string& error);
+bool check_or_set_password(const string& password, bool& first_run, string& error);
 
 #endif

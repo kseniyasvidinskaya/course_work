@@ -15,15 +15,8 @@
 #include <string>
 #include <system_error>
 #include <vector>
-
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#else
 #include <unistd.h>
-#endif
+
 
 namespace fs = std::filesystem;
 using namespace std;
@@ -135,16 +128,7 @@ bool get_file_size(const string& path, bool& exists, uint64_t& size, string& err
 void remove_file(const string& path) { error_code ec; fs::remove(path, ec); }
 
 bool read_access_denied(const string& path) {
-#ifdef _WIN32
-    HANDLE handle = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (handle == INVALID_HANDLE_VALUE) {
-        DWORD code = GetLastError();
-        return code == ERROR_ACCESS_DENIED || code == ERROR_SHARING_VIOLATION;
-    }
-    CloseHandle(handle); return false;
-#else
     return access(path.c_str(), R_OK) != 0 && errno == EACCES;
-#endif
 }
 
 string read_open_error(const string& path) {
@@ -153,14 +137,13 @@ string read_open_error(const string& path) {
 }
 
 bool replace_file(const string& tmp, const string& target, string& error) {
-#ifdef _WIN32
-    if (!MoveFileExA(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) { error = "Не удалось заменить файл " + target + "."; return false; }
+    error_code ec;
+    fs::rename(tmp, target, ec);
+    if (ec) {
+        error = "Не удалось заменить файл " + target + ".";
+        return false;
+    }
     return true;
-#else
-    error_code ec; fs::rename(tmp, target, ec);
-    if (ec) { error = "Не удалось заменить файл " + target + "."; return false; }
-    return true;
-#endif
 }
 
 bool read_header(ifstream& in, const string& path, const char magic[4], uint32_t record_size, uint64_t& count, string& error) {

@@ -119,11 +119,11 @@ void add_product_to_browser(Fl_Browser* browser, const Product& product, const v
             string label;
             for (const Shop& shop : shops) {
                 if (shop.id == id) {
-                    label = string(shop.name) + " [" + to_string(id) + "]";
+                    label = string(shop.name);
                     break;
                 }
             }
-            if (label.empty()) label = "[" + to_string(id) + "] не найден";
+            if (label.empty()) label = "не найден";
             shop_text += label;
         }
     }
@@ -384,6 +384,7 @@ void edit_prod_field_cb(Fl_Widget*, void* data) {
 
 
 void save_edit_prod_field_cb(Fl_Widget*, void*) {
+    if (!confirm_action("Сохранить изменения продукта?")) return;
     string value = edit_prod_field_input->value();
     if (current_edit_prod_action != 6 && value.empty()) {
         fl_alert("Поле не может быть пустым.");
@@ -500,6 +501,7 @@ void edit_shop_field_cb(Fl_Widget*, void* data) {
 }
 
 void save_edit_shop_field_cb(Fl_Widget*, void*) {
+    if (!confirm_action("Сохранить изменения поставщика?")) return;
     string value = edit_shop_field_input->value();
     if (value.empty()) {
         fl_alert("Поле не может быть пустым.");
@@ -587,7 +589,7 @@ void save_del_cb(Fl_Widget*, void*) {
 
     const char* question = (shop_id == 0)
         ? "Удалить продукт полностью?"
-        : "Удалить продукт только из выбранного магазина?";
+        : "Удалить продукт только у выбранного поставщика?";
     if (!confirm_action(question)) return;
 
     string error;
@@ -669,7 +671,7 @@ void view_second_cb(Fl_Widget*, void*) {
         fl_alert("%s", error.c_str());
         return;
     }
-    show_product_list(products, "Второй файл", "Второй файл пуст.");
+    show_product_list(products, "Отбор по цене", "Файл пуст.");
 }
 
 void quit_cb(Fl_Widget*, void*) {
@@ -752,7 +754,7 @@ void build_main_window() {
     analytics_button->callback(view_analytics_cb);
     y += 40;
 
-    Fl_Box* second_label = new Fl_Box(20, y, 300, 22, "Второй файл");
+    Fl_Box* second_label = new Fl_Box(20, y, 300, 22, "Отбор по цене");
     second_label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     second_label->labelfont(FL_BOLD);
     y += 24;
@@ -771,6 +773,8 @@ void build_main_window() {
     Fl_Button* sort_button = new Fl_Button(180, y, 150, 30, "Сортировка");
     sort_button->callback([](Fl_Widget*, void*) { sort_window->show(); });
     Fl_Button* quit_button = new Fl_Button(340, y, 150, 30, "Выход");
+    quit_button->color(FL_RED);
+    quit_button->labelcolor(FL_WHITE);
     quit_button->callback(quit_cb);
 
     main_window->end();
@@ -833,7 +837,7 @@ void build_del_window() {
     del_package_in = new Fl_Input(130, 355, 470, 28, "Комплект:");
     del_package_in->deactivate();
 
-    del_shop_choice = new Fl_Choice(240, 392, 200, 28, "Только из магазина:");
+    del_shop_choice = new Fl_Choice(240, 392, 200, 28, "Только у поставщиков:");
     del_shop_choice->add("Не выбран");
 
     Fl_Button* delete_button = new Fl_Button(150, 432, 110, 32, "Удалить");
